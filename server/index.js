@@ -1,61 +1,71 @@
+require('dotenv').config({ quiet: true });
 const express = require('express');
-const path = require('path');
-const crypto = require('crypto');
+const path = require('node:path');
+const crypto = require('node:crypto');
 const places = require('./data/places.json');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use('/vendor/leaflet', express.static(path.dirname(require.resolve('leaflet'))));
 app.use(express.static(path.join(__dirname, '..', 'public')));
-
-// roundId -> lugar. Las coordenadas se quedan en el servidor hasta que se adivina.
-const rounds = new Map();
-
-function haversineKm(lat1, lng1, lat2, lng2) {
-  const R = 6371;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
-function scoreFromKm(km) {
-  return Math.round(5000 * Math.exp(-km / 1500));
-}
-
-// Nueva ronda: devuelve solo la imagen, nunca las coordenadas
-app.get('/api/round', (req, res) => {
-  const seen = (req.query.seen || '').split(',').filter(Boolean).map(Number);
-  let pool = places.filter((p) => !seen.includes(p.id));
-  if (pool.length === 0) pool = places;
-  const place = pool[Math.floor(Math.random() * pool.length)];
-  const roundId = crypto.randomUUID();
-  rounds.set(roundId, place);
-  res.json({ roundId, placeId: place.id, image: place.image });
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
 });
 
-// Recibe la adivinanza y revela la ubicación real
+const rounds = new Map();
+const lifetime = 60 * 60 * 1000;
+setInterval(() => {
+  for (const [id, round] of rounds) {
+    if (round.expires <= Date.now()) rounds.delete(id);
+  }
+}, 60000).unref();
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = degrees => degrees * Math.PI / 180;
+  const a = Math.sin(toRad(lat2 - lat1) / 2) ** 2
+    + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lng2 - lng1) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+app.get('/api/round', (req, res) => {
+  const seen = new Set(String(req.query.seen || '').split(',').map(Number));
+  const remaining = places.filter(place => !seen.has(place.id));
+  const pool = remaining.length ? remaining : places;
+  const place = pool[crypto.randomInt(pool.length)];
+  const roundId = crypto.randomUUID();
+  rounds.set(roundId, { place, expires: Date.now() + lifetime });
+  res.json({ roundId, placeId: place.id, image: place.image, hint: place.hint, credit: place.credit });
+});
+
 app.post('/api/guess', (req, res) => {
   const { roundId, lat, lng } = req.body || {};
-  const place = rounds.get(roundId);
-  if (!place || typeof lat !== 'number' || typeof lng !== 'number') {
-    return res.status(400).json({ error: 'Ronda o coordenadas inválidas.' });
+  if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) {
+    return res.status(400).json({ error: 'Elige un punto válido del mapa.' });
   }
-  rounds.delete(roundId);
-  const distanceKm = haversineKm(lat, lng, place.lat, place.lng);
-  res.json({
-    distanceKm: Math.round(distanceKm),
-    points: scoreFromKm(distanceKm),
+  const round = rounds.get(roundId);
+  if (!round || round.expires <= Date.now()) {
+    return res.status(410).json({ error: 'Esta ronda ha caducado. Puedes cargar otra foto para continuar.' });
+  }
+  if (round.result) {
+    if (lat === round.guess.lat && lng === round.guess.lng) return res.json(round.result);
+    return res.status(409).json({ error: 'Ya confirmaste otra ubicación en esta ronda.' });
+  }
+
+  const { place } = round;
+  const distance = haversineKm(lat, lng, place.lat, place.lng);
+  round.guess = { lat, lng };
+  round.result = {
+    distanceKm: Math.round(distance),
+    points: Math.round(5000 * Math.exp(-distance / 1500)),
     actual: { lat: place.lat, lng: place.lng },
+    name: place.name,
     country: place.country,
     fact: place.fact,
-  });
+  };
+  res.json(round.result);
 });
 
 app.listen(PORT, () => console.log(`GeoLogika en http://localhost:${PORT}`));
-
-  require('dotenv').config();
