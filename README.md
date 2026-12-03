@@ -86,6 +86,9 @@ Las rondas se conservan en memoria durante una hora. Si una caduca o se reinicia
 ## Video de demostración
 https://youtu.be/z0DNGYuGWpU?si=L2gpYnJdZ9oN6yb6
 
+## Video código backend
+https://youtu.be/K3OK9XQPtVk?si=Na6Vq05zW9QIqhD5
+
 ## Próximas mejoras
 
 - Niveles de dificultad (países, regiones, ciudades).
