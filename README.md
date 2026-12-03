@@ -89,6 +89,6 @@ https://youtu.be/z0DNGYuGWpU?si=L2gpYnJdZ9oN6yb6
 ## Próximas mejoras
 
 - Niveles de dificultad (países, regiones, ciudades).
--[x] Temporizador por ronda. 
--[x] Pistas con IA que ayuden a razonar sin revelar la respuesta. 
--[x] Más lugares y fotos. 
+- [x] Temporizador por ronda. 
+- [x] Pistas con IA que ayuden a razonar sin revelar la respuesta. 
+- [x] Más lugares y fotos. 
