@@ -17,10 +17,10 @@ Cada integrante trabaja en su propia rama y une sus cambios a `main` mediante Pu
 
 ## Cómo se juega
 
-1. Se muestra una foto de un lugar del mundo.
-2. Haz clic en el mapa donde crees que está.
-3. Pulsa **Adivinar**: verás el lugar real, la distancia, tus puntos y un dato educativo.
-4. Cada partida tiene **5 rondas** (máximo 25 000 puntos).
+1. Observa la foto. Puedes ampliarla o abrir **Pista del lugar**. La pista es opcional y mantiene el mismo puntaje.
+2. Haz clic o toca el mapa para colocar tu marca. Puedes moverla antes de confirmar. Con el teclado, enfoca el mapa, usa las flechas para desplazarte y pulsa **Entrar** para marcar el centro. Los controles **+** y **−** ajustan el zoom.
+3. Pulsa **Confirmar ubicación**. El mapa muestra tu marca y el lugar real, junto con la distancia, los puntos y un dato sobre el sitio.
+4. Completa **cinco rondas**, cada una con un lugar distinto del catálogo de 21. Al final puedes revisar los cinco intentos y volver a jugar. El máximo es **25 000 puntos**.
 
 El puntaje de cada ronda se calcula con la distancia entre tu clic y el lugar real (fórmula de Haversine): `puntos = 5000 * e^(-distancia_km / 1500)`.
 
@@ -31,7 +31,8 @@ El puntaje de cada ronda se calcula con la distancia entre tu clic y el lugar re
 | HTML, CSS y JavaScript | Interfaz del juego |
 | Node.js | Entorno de ejecución del servidor |
 | Express | Servidor web y API |
-| Leaflet + OpenStreetMap | Mapa interactivo (sin API key) |
+| Leaflet + Natural Earth | Atlas mundial interactivo servido desde el proyecto |
+| OpenStreetMap | Capa opcional de detalle con conexión a Internet |
 | dotenv | Lectura de variables de entorno desde `.env` |
 
 ## Estructura del proyecto
@@ -42,6 +43,9 @@ geo/
 │   ├── css/style.css    # Estilos
 │   ├── js/main.js       # Flujo del juego (rondas, puntaje, pantallas)
 │   ├── js/map.js        # Mapa de Leaflet (clics, marcadores, línea)
+│   ├── photos/          # Fotografías de las rondas
+│   ├── world.json       # Fronteras del mapa base
+│   ├── creditos.html    # Fuentes, autores y licencias
 │   └── index.html
 ├── server/              # Backend
 │   ├── data/places.json # Lugares: foto, coordenadas, país y dato educativo
@@ -55,36 +59,36 @@ geo/
 
 - [Node.js](https://nodejs.org) (versión LTS)
 - Git
-- Conexión a internet (el mapa, las librerías de Leaflet y las fotos se cargan desde la web)
+- Conexión a Internet para clonar e instalar. Una vez instalado, el juego funciona con el servidor local. Activa **Más detalle** para ver las calles de OpenStreetMap cuando tengas conexión.
 
 ## Cómo ejecutarlo
 
 ```
 git clone https://github.com/vanx365/geo.git
 cd geo
-npm install
+npm ci
 npm start
 ```
 
 Abre **http://localhost:3000** en el navegador. Para detener el servidor, presiona `Ctrl + C`.
 
-> En Windows, si PowerShell tiene los scripts bloqueados, usa la terminal **Command Prompt** o escribe `npm.cmd install` y `npm.cmd start`.
+> En Windows, si PowerShell tiene los scripts bloqueados, usa la terminal **Command Prompt** o escribe `npm.cmd ci` y `npm.cmd start`. Para cambiar de puerto, crea un archivo `.env` con, por ejemplo, `PORT=3001`.
 
 ## API del servidor
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/round` | Inicia una ronda y devuelve solo la foto. Las coordenadas se quedan en el servidor para evitar trampas. |
-| POST | `/api/guess` | Recibe `roundId`, `lat` y `lng`; devuelve distancia, puntos, ubicación real, país y dato educativo. |
+| GET | `/api/round` | Acepta `seen` con los identificadores ya jugados, separados por comas. Devuelve una ronda con foto, pista y crédito. |
+| POST | `/api/guess` | Recibe `roundId`, `lat` y `lng`. Devuelve distancia, puntos, coordenadas reales, nombre, país y dato educativo. Reenviar la misma marca recupera el resultado si se perdió la conexión. |
+
+Las rondas se conservan en memoria durante una hora. Si una caduca o se reinicia el servidor, la interfaz permite cargar otra foto y conserva los puntos de las rondas terminadas mientras siga abierta la página.
 
 
 ## Video de demostración
-
-Enlace: _(pegar aquí la URL pública del video)_
+https://youtu.be/z0DNGYuGWpU?si=L2gpYnJdZ9oN6yb6
 
 ## Próximas mejoras
 
 - Niveles de dificultad (países, regiones, ciudades).
 - Temporizador por ronda.
-- Pistas con IA que ayuden a razonar sin revelar la respuesta.
-- Más lugares y fotos.
+- Ampliar el catálogo de lugares y pistas.
