@@ -83,7 +83,6 @@ Abre **http://localhost:3000** en el navegador. Para detener el servidor, presio
 
 Las rondas se conservan en memoria durante una hora. Si una caduca o se reinicia el servidor, la interfaz permite cargar otra foto y conserva los puntos de las rondas terminadas mientras siga abierta la página.
 
-
 ## Video de demostración
 https://youtu.be/z0DNGYuGWpU?si=L2gpYnJdZ9oN6yb6
 
@@ -91,4 +90,5 @@ https://youtu.be/z0DNGYuGWpU?si=L2gpYnJdZ9oN6yb6
 
 - Niveles de dificultad (países, regiones, ciudades).
 - Temporizador por ronda.
-- Ampliar el catálogo de lugares y pistas.
+- Pistas con IA que ayuden a razonar sin revelar la respuesta.
+- Más lugares y fotos.
