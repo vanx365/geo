@@ -1,0 +1,11 @@
+[
+  {
+    "code": "PE",
+    "name": "Perú",
+    "mapName": "Perú",
+    "bounds": [[-18.4, -81.4], [0, -68.6]],
+    "scoreScaleKm": 350,
+    "regions": ["costa", "sierra", "selva"],
+    "categories": ["ciudad", "pueblo", "turistico", "carretera", "paisaje", "historico"]
+  }
+]

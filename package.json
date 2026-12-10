@@ -1,14 +1,19 @@
 {
   "name": "geologika",
-  "version": "0.1.0",
-  "description": "Juego web educativo tipo GeoGuessr",
+  "version": "0.2.0",
+  "description": "Juego web educativo tipo GeoGuessr con dificultades y modo por países",
   "main": "server/index.js",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "test": "node --test test/api.test.js",
+    "validate": "node server/validate-catalog.js"
   },
   "dependencies": {
     "dotenv": "^18.0.8",
     "express": "^4.19.2",
     "leaflet": "^1.9.4"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

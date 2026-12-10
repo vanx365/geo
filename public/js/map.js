@@ -26,8 +26,11 @@ const GeoMap = (() => {
     notice.hidden = false;
   });
 
+  const WORLD_BOUNDS = [[-85, -180], [85, 180]];
+  const WORLD_VIEW = [[-58, -175], [78, 175]];
   const marks = L.layerGroup().addTo(map);
   let countries;
+  let region = null;   // null = mundo; { bounds, mapName } = un país
   let enabled = false;
   let guess = null;
   let pin = null;
@@ -52,14 +55,38 @@ const GeoMap = (() => {
     }
   });
 
+  const baseStyle = { color: '#95a991', weight: 1, fillColor: '#f3efda', fillOpacity: 1 };
+  function styleFor(feature) {
+    if (!region) return baseStyle;
+    // En modo país se resalta el país elegido y se atenúan los demás.
+    return feature.properties.name === region.mapName
+      ? { ...baseStyle, color: '#196858', weight: 2, fillColor: '#e2ecc9' }
+      : { ...baseStyle, fillColor: '#ebe8d6' };
+  }
+
   return {
+    /** Limita el mapa a un país ({ bounds, mapName }) o lo devuelve al mundo entero (null). */
+    configure(nextRegion) {
+      region = nextRegion;
+      map.invalidateSize();   // El mapa estaba oculto: hay que medir su tamaño antes de calcular el zoom.
+      if (countries) countries.setStyle(styleFor);
+      if (region) {
+        const limits = L.latLngBounds(region.bounds).pad(0.2);
+        map.setMaxBounds(limits);
+        map.setMinZoom(0);
+        map.setMinZoom(Math.max(0, map.getBoundsZoom(limits)));
+      } else {
+        map.setMaxBounds(WORLD_BOUNDS);
+        map.setMinZoom(0);
+      }
+    },
     async prepare() {
       if (countries) return;
       const response = await fetch('/world.json');
       if (!response.ok) throw Error('No se pudo cargar el mapa.');
       countries = L.geoJSON(await response.json(), {
         pane: 'countries',
-        style: { color: '#95a991', weight: 1, fillColor: '#f3efda', fillOpacity: 1 },
+        style: styleFor,
         onEachFeature(feature, layer) {
           layer.bindTooltip(feature.properties.name, { sticky: true, direction: 'top' });
         },
@@ -91,7 +118,7 @@ const GeoMap = (() => {
       pin = null;
       marks.clearLayers();
       map.invalidateSize();
-      map.fitBounds([[-58, -175], [78, 175]], { padding: [3, 3], animate: false });
+      map.fitBounds(region ? region.bounds : WORLD_VIEW, { padding: region ? [10, 10] : [3, 3], animate: false });
     },
   };
 })();
