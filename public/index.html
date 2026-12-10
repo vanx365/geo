@@ -17,14 +17,47 @@
   </header>
 
   <main>
-    <section id="game" aria-labelledby="title">
+    <section id="setup" aria-labelledby="setupTitle">
       <div class="intro">
         <div>
-          <p class="kicker">Ronda <span id="roundNum">1</span> de 5</p>
-          <h1 id="title" tabindex="-1">¿Dónde estamos?</h1>
-          <p class="lede">Observa la foto y marca en el mapa dónde crees que se tomó.</p>
+          <p class="kicker">Nueva partida</p>
+          <h1 id="setupTitle" tabindex="-1">Elige cómo jugar</h1>
+          <p class="lede">Escoge el modo y la dificultad. Las rondas se ajustan solas.</p>
         </div>
-        <div id="progress" class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div id="setupError" class="notice" hidden><p role="alert" id="setupErrorText"></p><button type="button" class="secondary" id="setupRetry">Reintentar</button></div>
+      <form id="setupForm" class="setup" novalidate>
+        <fieldset class="step" id="modeStep">
+          <legend><span class="num">1</span> Modo de juego</legend>
+          <div class="choices two" id="modeList"></div>
+        </fieldset>
+        <fieldset class="step" id="countryStep" hidden>
+          <legend><span class="num">2</span> País</legend>
+          <div class="choices" id="countryList"></div>
+        </fieldset>
+        <fieldset class="step" id="difficultyStep" hidden>
+          <legend><span class="num" id="difficultyNum">2</span> Dificultad</legend>
+          <div class="choices three" id="difficultyList"></div>
+        </fieldset>
+        <div class="setup-foot">
+          <p id="setupSummary" role="status">Cargando opciones…</p>
+          <button type="submit" id="startBtn" class="primary" disabled>Comenzar partida <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="game" hidden aria-labelledby="title">
+      <div class="intro">
+        <div>
+          <p class="kicker">Ronda <span id="roundNum">1</span> de <span id="roundTotal">5</span></p>
+          <h1 id="title" tabindex="-1">¿Dónde estamos?</h1>
+          <p class="lede" id="lede">Observa la foto y marca en el mapa dónde crees que se tomó.</p>
+          <ul id="matchInfo" class="chips" aria-label="Datos de la partida"></ul>
+        </div>
+        <div class="intro-side">
+          <div id="progress" class="progress" aria-hidden="true"></div>
+          <button type="button" id="quitBtn" class="text-button">Nueva partida</button>
+        </div>
       </div>
 
       <div class="board">
@@ -61,11 +94,16 @@
     </section>
 
     <section id="final" hidden aria-labelledby="finalTitle">
-      <p class="kicker">5 de 5 rondas</p>
+      <p class="kicker"><span id="finalRounds">5</span> de <span id="finalRoundsTotal">5</span> rondas</p>
       <h1 id="finalTitle" tabindex="-1">Tu recorrido</h1>
-      <p class="final-score"><strong id="finalScore"></strong> de 25 000 puntos</p>
+      <ul id="finalInfo" class="chips" aria-label="Datos de la partida"></ul>
+      <p class="final-score"><strong id="finalScore"></strong> de <span id="finalMax">25 000</span> puntos</p>
+      <dl id="finalStats" class="stats"></dl>
       <ol id="history"></ol>
-      <button id="againBtn" class="primary">Jugar otra vez <span aria-hidden="true">↻</span></button>
+      <div class="final-actions">
+        <button id="againBtn" class="primary">Jugar otra vez <span aria-hidden="true">↻</span></button>
+        <button id="changeBtn" class="secondary">Cambiar modo o dificultad</button>
+      </div>
     </section>
   </main>
   <dialog id="viewer"><button id="closeViewer" class="secondary" autofocus>Cerrar ×</button><img id="bigPhoto" alt="Fotografía ampliada del lugar de la ronda."></dialog>
