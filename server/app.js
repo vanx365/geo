@@ -4,6 +4,7 @@ const path = require('node:path');
 const { DIFFICULTIES, MAX_POINTS } = require('./config');
 const { loadCatalog } = require('./catalog');
 const { GameStore, GameError } = require('./games');
+const { polygonArea } = require('./area');
 
 /**
  * Crea la aplicación Express. Recibe el catálogo para poder probarla con datos distintos.
@@ -76,6 +77,15 @@ function createApp({ catalog = loadCatalog() } = {}) {
       return res.status(400).json({ error: 'Elige un punto válido del mapa.' });
     }
     res.json(store.guess(roundId, lat, lng));
+  });
+
+  // Área aproximada de la figura que el jugador dibuja en el mapa (mínimo 3 puntos = un triángulo).
+  app.post('/api/area', (req, res) => {
+    try {
+      res.json(polygonArea((req.body || {}).points));
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
   });
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));

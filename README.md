@@ -11,7 +11,7 @@ Docente: Richart Escobedo Quispe.
 |---|---|
 | Edwin Coaguila Suarez | Backend: servidor, rondas, cálculo de distancia y puntaje |
 | Robert Vilca Mendoza | Frontend: interfaz, mapa y estilos |
-| Cristhian Chunga Pacheco | Contenido: lugares, fotos y datos educativos |
+| Cristhian Chunga Pacheco | Contenido: lugares, fotos y datos educativos · Medición de áreas en el mapa |
 
 Cada integrante trabaja en su propia rama y une sus cambios a `main` mediante Pull Request.
 
@@ -46,6 +46,36 @@ Todas las fotos pertenecen al país elegido y el mapa se limita a ese país. El 
 
 El puntaje de cada ronda se calcula con la distancia entre tu clic y el lugar real (fórmula de Haversine): `puntos = 5000 * e^(-distancia_km / escala)`. El máximo es **5 000 puntos por ronda**. La escala es 1 500 km en el modo Mundo, la del país en el modo por país, y en Difícil se multiplica por 0,6.
 
+## Medir el área de una figura (por ejemplo, tu lote)
+
+Debajo del mapa está el botón **Medir área de una figura**. Sirve para dibujar un polígono sobre el mapa y saber cuánto mide su superficie.
+
+1. Pulsa **Medir área de una figura**. Se abre el panel y el mapa pasa a mostrar las calles.
+2. Acerca el mapa a la zona con **+** o con la rueda del ratón. Elige **Satélite** para ver los terrenos desde arriba.
+3. Haz clic en cada esquina, en orden alrededor de la figura. Con **3 puntos** se forma un triángulo; con más, un polígono de cualquier número de lados.
+4. El juego dibuja la figura y muestra su **área aproximada** (m², hectáreas o km²) y su **perímetro**.
+5. **Deshacer punto** quita la última esquina, **Limpiar** borra la figura y **Volver al juego** regresa a la ronda sin perder tu marca.
+
+### Cómo se calcula
+
+El cálculo está en [`server/area.js`](server/area.js):
+
+1. **De grados a metros.** Cada punto `(lat, lng)` se convierte a metros `(x, y)` con una proyección equirectangular centrada en la figura:
+   `x = R · Δlng · cos(lat_media)` y `y = R · Δlat`, con `R = 6 371 km`. El coseno corrige que los meridianos se juntan hacia los polos.
+2. **Fórmula del área de Gauss** (fórmula del zapato o *shoelace*):
+   `A = | Σ (xᵢ · yᵢ₊₁ − xᵢ₊₁ · yᵢ) | / 2`. El último punto se une con el primero para cerrar la figura.
+3. **Perímetro:** suma de la longitud de cada lado (Pitágoras).
+4. **Validaciones:** mínimo 3 puntos, coordenadas válidas y aviso si los lados se cruzan (figura en forma de "8"), porque en ese caso el área no es correcta.
+
+Es una **aproximación**: aplanar la Tierra introduce un pequeño error que crece con el tamaño de la figura. Para un lote o una plaza el error es menor al 0,1 %.
+
+| Ejemplo | Resultado |
+|---|---|
+| Lote de 20 m × 20 m | 400 m² |
+| Triángulo rectángulo de catetos 100 m | 5 000 m² |
+| Plaza de Armas de Arequipa (4 esquinas) | ≈ 1,12 ha |
+| Tres puntos en línea recta | 0 m² |
+
 ## Tecnologías
 
 | Tecnología | Para qué se usa |
@@ -55,6 +85,7 @@ El puntaje de cada ronda se calcula con la distancia entre tu clic y el lugar re
 | Express | Servidor web y API |
 | Leaflet + Natural Earth | Atlas mundial interactivo servido desde el proyecto |
 | OpenStreetMap | Capa opcional de detalle con conexión a Internet |
+| Esri World Imagery | Vista satélite para medir áreas (con conexión a Internet) |
 | dotenv | Lectura de variables de entorno desde `.env` |
 
 ## Estructura del proyecto
@@ -64,7 +95,8 @@ geo/
 ├── public/                  # Frontend
 │   ├── css/style.css        # Estilos
 │   ├── js/main.js           # Flujo del juego (selección, rondas, puntaje, pantallas)
-│   ├── js/map.js            # Mapa de Leaflet (clics, marcadores, línea, límites por país)
+│   ├── js/map.js            # Mapa de Leaflet (clics, marcadores, línea, límites por país, vista satélite)
+│   ├── js/area.js           # Herramienta para dibujar una figura y medir su área
 │   ├── photos/              # Fotografías de las rondas
 │   ├── world.json           # Fronteras del mapa base
 │   ├── creditos.html        # Equipo, fuentes, autores y licencias
@@ -76,6 +108,7 @@ geo/
 │   ├── catalog.js           # Carga y validación del catálogo
 │   ├── games.js             # Partidas: selección sin repetir, rondas y puntaje
 │   ├── scoring.js           # Distancia (Haversine) y puntos
+│   ├── area.js              # Área aproximada y perímetro de un polígono
 │   ├── app.js               # Rutas de la API
 │   ├── index.js             # Arranque del servidor
 │   └── validate-catalog.js  # npm run validate
@@ -117,13 +150,14 @@ El servidor elige los lugares, guarda las coordenadas reales y calcula el puntaj
 | POST | `/api/guess` | Recibe `roundId`, `lat` y `lng`. Devuelve distancia, puntos, coordenadas reales, nombre, país, dato educativo y, si la ronda pertenece a una partida, el progreso (`game`). Reenviar la misma marca recupera el resultado si se perdió la conexión. |
 | GET | `/api/games/:id/summary` | Resumen de una partida terminada: total, resultado de cada ronda y estadísticas. |
 | GET | `/api/round` | Ronda suelta del modo clásico (se conserva por compatibilidad). Acepta `seen` con los identificadores ya jugados. |
+| POST | `/api/area` | Recibe `points: [{ lat, lng }, …]` (mínimo 3). Devuelve `areaM2`, `areaHa`, `areaKm2`, `perimeterM`, `vertices` y `selfIntersecting`. Responde `400` si hay menos de 3 puntos o coordenadas inválidas. |
 
 Las rondas y partidas se conservan en memoria (1 y 3 horas). Si una ronda caduca o se reinicia el servidor, la interfaz permite cargar la ronda de nuevo y conserva los puntos de las rondas terminadas mientras la partida siga activa.
 
 ## Pruebas
 
 ```
-npm test            # 22 pruebas de la API, el catálogo, el puntaje y los créditos
+npm test            # Pruebas de la API, el catálogo, el puntaje, los créditos y el cálculo de áreas
 npm run validate    # revisa places.json / countries.json y muestra el contenido disponible
 ```
 
@@ -150,4 +184,5 @@ https://youtu.be/K3OK9XQPtVk?si=Na6Vq05zW9QIqhD5
 - Ampliar el catálogo de Perú y de otros países (ver [docs/CONTENIDO.md](docs/CONTENIDO.md)).
 - [x] Temporizador por ronda. 
 - [x] Pistas con IA que ayuden a razonar sin revelar la respuesta. 
-- [x] Más lugares y fotos. 
+- [x] Más lugares y fotos.
+- [x] Medir el área de una figura en el mapa (mínimo un triángulo), con vista satélite. 

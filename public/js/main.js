@@ -237,6 +237,7 @@ async function loadRound() {
   $('photo').hidden = true;
   $('loading').hidden = false;
   $('loading').textContent = 'Cargando fotografía…';
+  GeoArea.stop();   // Si se estaba midiendo un área, se cierra al cargar otra ronda
   GeoMap.reset();
 
   try {
@@ -372,6 +373,7 @@ async function showFinal() {
 }
 
 function backToSetup() {
+  GeoArea.stop();
   game = null;
   current = null;
   setTotal(0);

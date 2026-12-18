@@ -103,6 +103,22 @@ small { display: block; color: var(--dim); font-size: .78rem; }
 .stats dt { color: var(--dim); font-size: .76rem; }
 .stats dd { margin: .15rem 0 0; font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .final-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+/* Herramienta para medir el área de una figura */
+.area-tool { padding: 0 1.2rem 1.15rem; }
+#areaBtn { width: 100%; }
+.area-panel { border-top: 1px solid var(--line); padding-top: 1rem; }
+.area-panel h2 { font: normal 1.6rem/1.12 Georgia, serif; letter-spacing: -.035em; }
+.area-help { margin-top: .4rem; font-size: .9rem; color: var(--dim); }
+.area-base { display: inline-flex; margin-top: .8rem; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.area-base label { position: relative; padding: .4rem .9rem; font-size: .85rem; font-weight: 600; color: var(--dim); cursor: pointer; }
+.area-base input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.area-base label:has(input:checked) { background: var(--ink); color: #fff; }
+.area-base label:has(input:focus-visible) { outline: 3px solid #aa511e; outline-offset: -3px; }
+.area-value { margin-top: .7rem; font-weight: 750; font-size: 1.15rem; color: var(--accent); }
+.area-warn { margin-top: .6rem; padding: .6rem .8rem; border-radius: 7px; background: #fde4dc; color: #7a2510; font-size: .88rem; }
+.area-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+.area-actions .secondary { justify-content: center; }
+.area-actions .primary { grid-column: 1 / -1; }
 .final-actions .primary { width: auto; flex: 1 1 220px; }
 .final-actions .secondary { flex: 1 1 220px; justify-content: center; }
 footer { display: flex; gap: .75rem; align-items: center; border-top: 1px solid var(--line); padding: 1.1rem 0 2rem; margin-top: 2rem; color: var(--dim); font-size: .8rem; }
