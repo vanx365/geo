@@ -47,12 +47,21 @@ const GeoMap = (() => {
     else pin = marker(point, '#196858', 8);
     onPick(point);
   }
-  map.on('click', event => pick(event.latlng));
+  // Mientras se mide un área, los clics marcan esquinas de la figura en vez de la respuesta.
+  let clickOverride = null;
+  map.on('click', event => (clickOverride ? clickOverride(event.latlng) : pick(event.latlng)));
   element.addEventListener('keydown', event => {
     if (event.target === element && event.key === 'Enter') {
       event.preventDefault();
-      pick(map.getCenter());
+      if (clickOverride) clickOverride(map.getCenter());
+      else pick(map.getCenter());
     }
+  });
+
+  // Vista satélite (Esri World Imagery, sin API key): sirve para dibujar el contorno de un lote.
+  const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    pane: 'detail', noWrap: true, maxZoom: 19,
+    attribution: 'Imágenes &copy; Esri',
   });
 
   const baseStyle = { color: '#95a991', weight: 1, fillColor: '#f3efda', fillOpacity: 1 };
@@ -65,6 +74,18 @@ const GeoMap = (() => {
   }
 
   return {
+    map,
+    setClickOverride(fn) { clickOverride = fn; },
+    /** Capa de fondo para medir áreas: 'atlas' (sin capa), 'calles' u 'satelite'. */
+    setBase(name) {
+      if (name === 'satelite') satellite.addTo(map);
+      else satellite.remove();
+      const streets = name === 'calles';
+      if (detail.checked !== streets) {
+        detail.checked = streets;
+        detail.dispatchEvent(new Event('change'));
+      }
+    },
     /** Limita el mapa a un país ({ bounds, mapName }) o lo devuelve al mundo entero (null). */
     configure(nextRegion) {
       region = nextRegion;

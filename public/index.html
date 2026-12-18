@@ -89,6 +89,25 @@
             <button class="primary" id="nextBtn">Siguiente ronda</button>
           </section>
           <div id="errorBox" class="notice" hidden><p role="alert" id="errorText"></p><button class="secondary" id="retry">Reintentar</button></div>
+          <div class="area-tool">
+            <button type="button" id="areaBtn" class="secondary">Medir área de una figura <span aria-hidden="true">⬠</span></button>
+            <section id="areaPanel" class="area-panel" hidden aria-labelledby="areaTitle">
+              <h2 id="areaTitle" tabindex="-1">Medir área</h2>
+              <p class="area-help">Marca en el mapa las esquinas de la figura, en orden (mínimo 3 puntos: un triángulo). Acerca el mapa con <strong>+</strong> o la rueda del ratón.</p>
+              <div class="area-base" role="radiogroup" aria-label="Fondo del mapa">
+                <label><input type="radio" name="areaBase" value="calles" checked> Calles</label>
+                <label><input type="radio" name="areaBase" value="satelite"> Satélite</label>
+              </div>
+              <div class="numbers"><span><strong id="areaCount">0</strong> puntos</span><span id="areaPerimeter"></span></div>
+              <p class="area-value" id="areaValue" role="status">Marca al menos 3 puntos.</p>
+              <p id="areaWarn" class="area-warn" role="alert" hidden>Los lados se cruzan: el área no es correcta. Marca las esquinas en orden alrededor de la figura.</p>
+              <div class="area-actions">
+                <button type="button" id="areaUndo" class="secondary">Deshacer punto</button>
+                <button type="button" id="areaClear" class="secondary">Limpiar</button>
+                <button type="button" id="areaClose" class="primary">Volver al juego <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+          </div>
         </section>
       </div>
     </section>
@@ -110,6 +129,7 @@
   <footer>GeoLogika <span aria-hidden="true">/</span> <a href="/creditos.html" target="_blank" rel="noopener">Créditos</a></footer>
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script src="/js/map.js"></script>
+  <script src="/js/area.js"></script>
   <script src="/js/main.js"></script>
 </body>
 </html>
