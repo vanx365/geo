@@ -10,8 +10,11 @@ const GeoMap = (() => {
 
   map.createPane('countries').style.zIndex = 210;
   map.createPane('detail').style.zIndex = 350;
+  // Solo se piden teselas dentro del mundo: fuera de él OpenStreetMap responde con error
+  // y la capa de detalle se desactivaba sola al ver el mapa entero.
+  const TILE_BOUNDS = [[-85.05, -180], [85.05, 180]];
   const terrain = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    pane: 'detail', noWrap: true, maxZoom: 18,
+    pane: 'detail', noWrap: true, maxZoom: 18, bounds: TILE_BOUNDS,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   });
   detail.addEventListener('change', () => {
@@ -60,7 +63,7 @@ const GeoMap = (() => {
 
   // Vista satélite (Esri World Imagery, sin API key): sirve para dibujar el contorno de un lote.
   const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    pane: 'detail', noWrap: true, maxZoom: 19,
+    pane: 'detail', noWrap: true, maxZoom: 19, bounds: TILE_BOUNDS,
     attribution: 'Imágenes &copy; Esri',
   });
 

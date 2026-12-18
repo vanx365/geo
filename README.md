@@ -48,13 +48,32 @@ El puntaje de cada ronda se calcula con la distancia entre tu clic y el lugar re
 
 ## Medir el área de una figura (por ejemplo, tu lote)
 
+> **Aporte de Cristhian Chunga Pacheco** · rama [`cristhian-chunga`](https://github.com/vanx365/geo/tree/cristhian-chunga)
+
+<p align="center"><img src="docs/img/medir-area.jpg" width="360" alt="Herramienta Medir área: polígono de 4 lados dibujado en vista satélite sobre la Plaza de Armas de Arequipa, con su área (1,12 ha) y perímetro"></p>
+
+### Qué se agregó
+
+Una herramienta dentro del juego para **dibujar una figura sobre el mapa y calcular su área aproximada**, por ejemplo la de un lote, una plaza o un terreno. La figura debe tener como mínimo un triángulo (3 puntos) y puede tener tantos lados como se quiera.
+
+| Parte | Archivo | Qué hace |
+|---|---|---|
+| Cálculo | [`server/area.js`](server/area.js) | Convierte las coordenadas a metros, calcula el área con la fórmula de Gauss, el perímetro y detecta lados cruzados. |
+| API | [`server/app.js`](server/app.js) | Nueva ruta `POST /api/area`: recibe los puntos y responde con el área. |
+| Herramienta | [`public/js/area.js`](public/js/area.js) | Panel **Medir área**: marcar esquinas, dibujar el polígono, deshacer, limpiar y volver al juego. |
+| Mapa | [`public/js/map.js`](public/js/map.js) | Vista **satélite**, clics para marcar esquinas y arreglo para que la capa de calles no se desactive al ver el mundo entero. |
+| Interfaz | [`public/index.html`](public/index.html), [`public/css/style.css`](public/css/style.css) | Botón y panel con los colores del juego. |
+| Pruebas | [`test/area.test.js`](test/area.test.js) | 8 pruebas del cálculo y de la API (`npm test`). |
+
+### Cómo se usa
+
 Debajo del mapa está el botón **Medir área de una figura**. Sirve para dibujar un polígono sobre el mapa y saber cuánto mide su superficie.
 
 1. Pulsa **Medir área de una figura**. Se abre el panel y el mapa pasa a mostrar las calles.
 2. Acerca el mapa a la zona con **+** o con la rueda del ratón. Elige **Satélite** para ver los terrenos desde arriba.
 3. Haz clic en cada esquina, en orden alrededor de la figura. Con **3 puntos** se forma un triángulo; con más, un polígono de cualquier número de lados.
 4. El juego dibuja la figura y muestra su **área aproximada** (m², hectáreas o km²) y su **perímetro**.
-5. **Deshacer punto** quita la última esquina, **Limpiar** borra la figura y **Volver al juego** regresa a la ronda sin perder tu marca.
+5. **Deshacer punto** quita la última esquina, **Limpiar** borra la figura y **Volver al juego** regresa a la ronda sin perder tu marca y con el mapa como estaba.
 
 ### Cómo se calcula
 
