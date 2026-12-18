@@ -11,6 +11,7 @@ const GeoArea = (() => {
   let active = false;
   let requestId = 0;   // Para ignorar respuestas viejas del servidor
   let hadDetail = false;   // Si "Más detalle" estaba activo antes de medir
+  let viewBefore = null;   // Vista del mapa antes de medir
 
   const fmt = (n, decimals = 0) => n.toLocaleString('es-PE', { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
 
@@ -91,6 +92,7 @@ const GeoArea = (() => {
   function start() {
     active = true;
     hadDetail = $('detail').checked;
+    viewBefore = { center: map.getCenter(), zoom: map.getZoom() };   // Para volver a la misma vista
     GeoMap.setClickOverride(addPoint);
     map.scrollWheelZoom.enable();
     setBase('calles');
@@ -107,6 +109,7 @@ const GeoArea = (() => {
     GeoMap.setClickOverride(null);
     map.scrollWheelZoom.disable();
     GeoMap.setBase(hadDetail ? 'calles' : 'atlas');
+    if (viewBefore) map.setView(viewBefore.center, viewBefore.zoom, { animate: false });
     $('areaPanel').hidden = true;
     $('areaBtn').hidden = false;
   }
